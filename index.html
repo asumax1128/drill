@@ -20,6 +20,9 @@
   .menubtn small { display:block; font-weight:400; font-size:11px; color:#6b7a6d; margin-top:2px; }
   .menubtn.season { border-color:#e0a800; background:#fff8e1; }
   .charimg { width:132px; max-width:38vw; border-radius:10px; display:block; }
+  .rk { font-weight:800; margin-left:5px; font-size:15px; }
+  .rkS { color:#c9930a; } .rkA { color:#e05252; } .rkB { color:#e77fb0; } .rkC { color:#e07b39; }
+  .rkD { color:#8fae3f; } .rkE { color:#3f9e8f; } .rkF { color:#5b84c4; } .rkG { color:#9aa39c; }
   .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:4px; font-size:12px; }
   .stats .s { background:#f2f6ec; border-radius:6px; padding:4px 2px; text-align:center; }
   .stats .s b { display:block; font-size:15px; }
@@ -51,7 +54,7 @@
 <body>
 <div id="app">
   <h1>冒険者育成（仮）</h1>
-  <div class="sub">段階1 試作 v0.13 ─ 24週で1人を育てよう</div>
+  <div class="sub">段階1 試作 v0.14 ─ 24週で1人を育てよう</div>
   <div id="screen"></div>
 </div>
 
@@ -68,6 +71,11 @@ const SYSTEMS = [
 ];
 const STATS = ["pow","def","heal","spd","hp","waza","acc"];
 const STAT_NAMES = { pow:"攻撃", def:"防御", heal:"回復", spd:"速度", hp:"体力", waza:"技量", acc:"命中" };
+// アルファベット評価（パワプロ式）: [最低値, ランク] を降順に
+const RANK_BANDS = [[100,"S"],[80,"A"],[60,"B"],[45,"C"],[30,"D"],[20,"E"],[10,"F"],[0,"G"]];
+function rankFor(v){ for(const b of RANK_BANDS){ if(v >= b[0]) return b[1]; } return "G"; }
+function rankHTML(v){ const r = rankFor(Math.floor(v)); return "<span class='rk rk"+r+"'>"+r+"</span>"; }
+function rankHTMLHP(hp){ const r = rankFor((hp - 50) / 5); return "<span class='rk rk"+r+"'>"+r+"</span>"; }
 const SEASONS = [
   { name:"春", bonus:["wakeru","seiton"] },
   { name:"夏", bonus:["fuyasu"] },
@@ -601,8 +609,8 @@ function showCreate(){
 }
 function statGrid(ch){
   let h = "<div class='stats'>";
-  for(const s of STATS) h += "<div class='s'>"+STAT_NAMES[s]+"<b>"+Math.floor(ch.stats[s])+"</b></div>";
-  h += "<div class='s'>HP<b>"+hpMax(ch)+"</b></div></div>";
+  for(const s of STATS) h += "<div class='s'>"+STAT_NAMES[s]+"<b>"+Math.floor(ch.stats[s])+"</b>"+rankHTML(ch.stats[s])+"</div>";
+  h += "<div class='s'>HP<b>"+hpMax(ch)+"</b>"+rankHTMLHP(hpMax(ch))+"</div></div>";
   return h;
 }
 function showWeek(isNew){
