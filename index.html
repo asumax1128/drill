@@ -33,6 +33,11 @@
   .nobr { white-space:nowrap; }
   .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:4px; font-size:12px; }
   .stats.narrow { grid-template-columns:repeat(2,1fr); }
+  .stats.row8 { grid-template-columns:repeat(8,1fr); }
+  .weekgrid { display:grid; grid-template-columns:auto 1fr; gap:8px 10px; align-items:start; }
+  .weekgrid .sidebox { margin-top:0; }
+  .abgrid { display:grid; grid-template-columns:1fr 1fr; gap:4px; }
+  .abgrid .abslot { margin:0; }
   .stats .s { background:#f2f6ec; border-radius:6px; padding:4px 2px; text-align:center; }
   .stats .s b { display:block; font-size:15px; }
   .bar { height:12px; background:#e3e8da; border-radius:6px; overflow:hidden; }
@@ -63,7 +68,7 @@
 <body>
 <div id="app">
   <h1>冒険者育成（仮）</h1>
-  <div class="sub">段階1 試作 v0.19 ─ 24週で1人を育てよう</div>
+  <div class="sub">段階1 試作 v0.20 ─ 24週で1人を育てよう</div>
   <div id="screen"></div>
 </div>
 
@@ -633,21 +638,25 @@ function leftPanel(ch){
   h += "</div>";
   return h;
 }
-const ABILITY_SLOTS = 6;
-function sidePanel(ch){
+const ABILITY_SLOTS = 8;
+function affectionPanel(ch){
   let h = "<div class='sidebox'><div class='sidetitle'>好感度</div>";
   for(const n of NPCS){ const v = ch.affection[n]||0; h += "<div class='affrow'><span>"+n+"</span><b>"+(v>0? "+"+v : ""+v)+"</b></div>"; }
-  h += "<div class='sidetitle'>特殊能力（"+ABILITY_SLOTS+"枠）</div>";
-  const slots = [];
-  for(const ab of ch.abilities) slots.push({ filled:true, text:"<span class='nobr'>🌱 "+ab+"</span>" });
-  for(const s of ch.seeds.filter(x=>!x.bloomed)){ const left = Math.max(0, s.need - (ch.practiceCount[s.sys]||0)); slots.push({ filled:true, text:"<span class='nobr'>🌰 "+SYSTEMS.find(x=>x.id===s.sys).name+"の種</span><span class='nobr'>（開花まであと"+left+"回）</span>" }); }
-  for(let i=0;i<ABILITY_SLOTS;i++){ const s = slots[i]; h += s ? "<div class='abslot filled'>"+s.text+"</div>" : "<div class='abslot empty'>― 空き ―</div>"; }
-  for(let i=ABILITY_SLOTS;i<slots.length;i++) h += "<div class='abslot filled'>"+slots[i].text+"</div>";
   h += "</div>";
   return h;
 }
-function statGrid(ch, narrow){
-  let h = "<div class='stats"+(narrow?" narrow":"")+"'>";
+function abilityPanel(ch){
+  let h = "<div class='sidebox'><div class='sidetitle'>特殊能力（"+ABILITY_SLOTS+"枠）</div><div class='abgrid'>";
+  const slots = [];
+  for(const ab of ch.abilities) slots.push("<span class='nobr'>🌱 "+ab.replace(/（[^）]*）/g, "")+"</span>");
+  for(const s of ch.seeds.filter(x=>!x.bloomed)) slots.push("<span class='nobr'>🌰 "+SYSTEMS.find(x=>x.id===s.sys).name+"の種</span>");
+  const n = Math.max(ABILITY_SLOTS, slots.length);
+  for(let i=0;i<n;i++) h += slots[i] ? "<div class='abslot filled'>"+slots[i]+"</div>" : "<div class='abslot empty'>― 空き ―</div>";
+  h += "</div></div>";
+  return h;
+}
+function statGrid(ch, variant){
+  let h = "<div class='stats"+(variant?" "+variant:"")+"'>";
   for(const s of STATS) h += "<div class='s'>"+STAT_NAMES[s]+"<b>"+Math.floor(ch.stats[s])+"</b>"+rankHTML(ch.stats[s])+"</div>";
   h += "<div class='s'>HP<b>"+hpMax(ch)+"</b>"+rankHTMLHP(hpMax(ch))+"</div></div>";
   return h;
@@ -660,7 +669,7 @@ function showWeek(isNew){
   if(isNew){
     h += "<div class='card'><div class='title-big'>"+esc(ch.name)+" の冒険が始まる！</div><div class='note' style='text-align:center'>志望："+job.name+"／素質："+ch.talent.name+"<br>適性："+SYSTEMS.map(s=>s.name.replace("系","")+" "+ch.apt[s.id]).join("・")+"</div></div>";
   }
-  h += "<div class='card'><h2>"+ch.week+"週目（"+season.name+"）あと"+(TOTAL_WEEKS+1-ch.week)+"週で卒業</h2><div style='display:flex;gap:10px;align-items:flex-start'><div style='text-align:center'>"+charView(ch)+"<div class='note'>"+STAGE_NAMES[charTier(ch)]+"<span class='nobr'>（"+job.name+"志望）</span></div>"+statGrid(ch,true)+"</div><div style='flex:1;min-width:0'>"+leftPanel(ch)+sidePanel(ch)+"</div></div>";
+  h += "<div class='card'><h2>"+ch.week+"週目（"+season.name+"）あと"+(TOTAL_WEEKS+1-ch.week)+"週で卒業</h2><div class='weekgrid'><div style='text-align:center'>"+charView(ch)+"<div class='note'>"+STAGE_NAMES[charTier(ch)]+"<span class='nobr'>（"+job.name+"志望）</span></div>"+"</div>"+leftPanel(ch)+affectionPanel(ch)+abilityPanel(ch)+"</div>"+statGrid(ch,"row8");
   h += "<div class='note' style='margin-top:6px'>体力</div><div class='bar"+(ch.stamina<30?" low":"")+"'><div style='width:"+ch.stamina+"%'></div></div>";
   if(ch.injured>0) h += "<div class='note' style='color:#c05252'>ケガ中（あと"+ch.injured+"週、効率半分）</div>";
   if(ch.week===6) h += "<div class='note'>📋 今週は「入門査定」があります（練習のあと）</div>";
