@@ -61,7 +61,7 @@
 <body>
 <div id="app">
   <h1>冒険者育成（仮）</h1>
-  <div class="sub">段階1 試作 v0.16 ─ 24週で1人を育てよう</div>
+  <div class="sub">段階1 試作 v0.17 ─ 24週で1人を育てよう</div>
   <div id="screen"></div>
 </div>
 
@@ -633,15 +633,16 @@ function leftPanel(ch){
   h += "</div>";
   return h;
 }
+const ABILITY_SLOTS = 10;
 function sidePanel(ch){
   let h = "<div class='sidebox'><div class='sidetitle'>好感度</div>";
   for(const n of NPCS){ const v = ch.affection[n]||0; h += "<div class='affrow'><span>"+n+"</span><b>"+(v>0? "+"+v : ""+v)+"</b></div>"; }
-  h += "<div class='sidetitle'>特殊能力（6枠）</div>";
+  h += "<div class='sidetitle'>特殊能力（"+ABILITY_SLOTS+"枠）</div>";
   const slots = [];
   for(const ab of ch.abilities) slots.push({ filled:true, text:"🌱 "+ab });
   for(const s of ch.seeds.filter(x=>!x.bloomed)){ const left = Math.max(0, s.need - (ch.practiceCount[s.sys]||0)); slots.push({ filled:true, text:"🌰 "+SYSTEMS.find(x=>x.id===s.sys).name+"の種（開花まであと"+left+"回）" }); }
-  for(let i=0;i<6;i++){ const s = slots[i]; h += s ? "<div class='abslot filled'>"+s.text+"</div>" : "<div class='abslot empty'>― 空き ―</div>"; }
-  for(let i=6;i<slots.length;i++) h += "<div class='abslot filled'>"+slots[i].text+"</div>";
+  for(let i=0;i<ABILITY_SLOTS;i++){ const s = slots[i]; h += s ? "<div class='abslot filled'>"+s.text+"</div>" : "<div class='abslot empty'>― 空き ―</div>"; }
+  for(let i=ABILITY_SLOTS;i<slots.length;i++) h += "<div class='abslot filled'>"+slots[i].text+"</div>";
   h += "</div>";
   return h;
 }
