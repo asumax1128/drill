@@ -23,6 +23,13 @@
   .rk { font-weight:800; margin-left:5px; font-size:15px; }
   .rkS { color:#c9930a; } .rkA { color:#e05252; } .rkB { color:#e77fb0; } .rkC { color:#e07b39; }
   .rkD { color:#8fae3f; } .rkE { color:#3f9e8f; } .rkF { color:#5b84c4; } .rkG { color:#9aa39c; }
+  .sidebox { margin-top:8px; background:#f2f6ec; border-radius:8px; padding:7px 10px; font-size:12.5px; }
+  .sidetitle { font-weight:700; color:#6b7a6d; font-size:12px; margin:3px 0 3px; }
+  .affrow { display:flex; justify-content:space-between; padding:1px 0; }
+  .affrow b { font-variant-numeric:tabular-nums; }
+  .abslot { border:1.5px dashed #cfd8c2; border-radius:6px; padding:2px 7px; margin:2px 0; min-height:17px; }
+  .abslot.filled { border-style:solid; border-color:#b9cf9f; background:#fbfdf6; }
+  .abslot.empty { color:#a7b3a4; }
   .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:4px; font-size:12px; }
   .stats .s { background:#f2f6ec; border-radius:6px; padding:4px 2px; text-align:center; }
   .stats .s b { display:block; font-size:15px; }
@@ -54,7 +61,7 @@
 <body>
 <div id="app">
   <h1>冒険者育成（仮）</h1>
-  <div class="sub">段階1 試作 v0.14 ─ 24週で1人を育てよう</div>
+  <div class="sub">段階1 試作 v0.15 ─ 24週で1人を育てよう</div>
   <div id="screen"></div>
 </div>
 
@@ -607,6 +614,18 @@ function showCreate(){
     showWeek(true);
   };
 }
+function sidePanel(ch){
+  let h = "<div class='sidebox'><div class='sidetitle'>好感度</div>";
+  for(const n of NPCS){ const v = ch.affection[n]||0; h += "<div class='affrow'><span>"+n+"</span><b>"+(v>0? "+"+v : ""+v)+"</b></div>"; }
+  h += "<div class='sidetitle'>特殊能力（6枠）</div>";
+  const slots = [];
+  for(const ab of ch.abilities) slots.push({ filled:true, text:"🌱 "+ab });
+  for(const s of ch.seeds.filter(x=>!x.bloomed)){ const left = Math.max(0, s.need - (ch.practiceCount[s.sys]||0)); slots.push({ filled:true, text:"🌰 "+SYSTEMS.find(x=>x.id===s.sys).name+"の種（開花まであと"+left+"回）" }); }
+  for(let i=0;i<6;i++){ const s = slots[i]; h += s ? "<div class='abslot filled'>"+s.text+"</div>" : "<div class='abslot empty'>― 空き ―</div>"; }
+  for(let i=6;i<slots.length;i++) h += "<div class='abslot filled'>"+slots[i].text+"</div>";
+  h += "</div>";
+  return h;
+}
 function statGrid(ch){
   let h = "<div class='stats'>";
   for(const s of STATS) h += "<div class='s'>"+STAT_NAMES[s]+"<b>"+Math.floor(ch.stats[s])+"</b>"+rankHTML(ch.stats[s])+"</div>";
@@ -621,7 +640,7 @@ function showWeek(isNew){
   if(isNew){
     h += "<div class='card'><div class='title-big'>"+esc(ch.name)+" の冒険が始まる！</div><div class='note' style='text-align:center'>志望："+job.name+"／素質："+ch.talent.name+"<br>適性："+SYSTEMS.map(s=>s.name.replace("系","")+" "+ch.apt[s.id]).join("・")+"</div></div>";
   }
-  h += "<div class='card'><h2>"+ch.week+"週目（"+season.name+"）あと"+(TOTAL_WEEKS+1-ch.week)+"週で卒業</h2><div style='display:flex;gap:10px;align-items:flex-start'><div style='text-align:center'>"+charView(ch)+"<div class='note'>"+STAGE_NAMES[charTier(ch)]+"（"+job.name+"志望）</div></div><div style='flex:1;min-width:0'>"+statGrid(ch)+"</div></div>";
+  h += "<div class='card'><h2>"+ch.week+"週目（"+season.name+"）あと"+(TOTAL_WEEKS+1-ch.week)+"週で卒業</h2><div style='display:flex;gap:10px;align-items:flex-start'><div style='text-align:center'>"+charView(ch)+"<div class='note'>"+STAGE_NAMES[charTier(ch)]+"（"+job.name+"志望）</div></div><div style='flex:1;min-width:0'>"+statGrid(ch)+sidePanel(ch)+"</div></div>";
   h += "<div class='note' style='margin-top:6px'>体力</div><div class='bar"+(ch.stamina<30?" low":"")+"'><div style='width:"+ch.stamina+"%'></div></div>";
   if(ch.injured>0) h += "<div class='note' style='color:#c05252'>ケガ中（あと"+ch.injured+"週、効率半分）</div>";
   if(ch.week===6) h += "<div class='note'>📋 今週は「入門査定」があります（練習のあと）</div>";
