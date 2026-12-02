@@ -30,6 +30,7 @@
   .abslot { border:1.5px dashed #cfd8c2; border-radius:6px; padding:2px 7px; margin:2px 0; min-height:17px; }
   .abslot.filled { border-style:solid; border-color:#b9cf9f; background:#fbfdf6; }
   .abslot.empty { color:#a7b3a4; }
+  .nobr { white-space:nowrap; }
   .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:4px; font-size:12px; }
   .stats .s { background:#f2f6ec; border-radius:6px; padding:4px 2px; text-align:center; }
   .stats .s b { display:block; font-size:15px; }
@@ -61,7 +62,7 @@
 <body>
 <div id="app">
   <h1>冒険者育成（仮）</h1>
-  <div class="sub">段階1 試作 v0.17 ─ 24週で1人を育てよう</div>
+  <div class="sub">段階1 試作 v0.18 ─ 24週で1人を育てよう</div>
   <div id="screen"></div>
 </div>
 
@@ -617,30 +618,28 @@ function showCreate(){
 const MILESTONES = [[6,"入門査定"],[12,"ライバル戦"],[18,"合同遠征"],[24,"卒業試験"]];
 const TALENT_NOTES = { "天才":"成長が速い", "秀才":"成長が少し速い", "普通":"バランス型", "晩成":"前半ゆっくり・後半ぐんと伸びる" };
 function leftPanel(ch){
-  let h = "<div class='sidebox' style='text-align:left'><div class='sidetitle'>適性・素質</div>";
-  for(const s of SYSTEMS) h += "<div class='affrow'><span>"+s.name.replace("系","")+"</span><b>"+ch.apt[s.id]+"</b></div>";
-  h += "<div class='affrow'><span>素質</span><b>"+ch.talent.name+"</b></div>";
-  h += "<div class='note' style='font-size:11px'>"+(TALENT_NOTES[ch.talent.name]||"")+"</div>";
+  let h = "<div class='sidebox' style='text-align:left'><div class='sidetitle'>素質</div>";
+  h += "<div class='abline'><b>"+ch.talent.name+"</b>　<span class='note' style='font-size:11px'>"+(TALENT_NOTES[ch.talent.name]||"")+"</span></div>";
   h += "<div class='sidetitle'>進み具合</div>";
   h += "<div class='affrow'><span>総ステータス</span><b>"+Math.round(totalStats(ch))+"</b></div>";
   const m = MILESTONES.find(x=>x[0] >= ch.week);
   if(m) h += "<div class='affrow'><span>次の節目</span><b>"+m[1]+"</b></div><div class='note' style='font-size:11px'>"+(m[0] === ch.week ? "今週です！" : "あと"+(m[0]-ch.week)+"週")+"</div>";
   h += "<div class='sidetitle'>状態</div>";
   const states = [];
-  if(ch.injured > 0) states.push("<span style='color:#c05252'>ケガ中（あと"+ch.injured+"週・効率半分）</span>");
-  if(ch.stamina < 30) states.push("<span style='color:#c07b2a'>疲れ気味（効率ダウン・ケガ注意）</span>");
+  if(ch.injured > 0) states.push("<span class='nobr' style='color:#c05252'>ケガ中（あと"+ch.injured+"週・効率半分）</span>");
+  if(ch.stamina < 30) states.push("<span class='nobr' style='color:#c07b2a'>疲れ気味（効率ダウン・ケガ注意）</span>");
   h += states.length ? states.map(s=>"<div class='abline'>"+s+"</div>").join("") : "<div class='abline'>万全</div>";
   h += "</div>";
   return h;
 }
-const ABILITY_SLOTS = 10;
+const ABILITY_SLOTS = 6;
 function sidePanel(ch){
   let h = "<div class='sidebox'><div class='sidetitle'>好感度</div>";
   for(const n of NPCS){ const v = ch.affection[n]||0; h += "<div class='affrow'><span>"+n+"</span><b>"+(v>0? "+"+v : ""+v)+"</b></div>"; }
   h += "<div class='sidetitle'>特殊能力（"+ABILITY_SLOTS+"枠）</div>";
   const slots = [];
-  for(const ab of ch.abilities) slots.push({ filled:true, text:"🌱 "+ab });
-  for(const s of ch.seeds.filter(x=>!x.bloomed)){ const left = Math.max(0, s.need - (ch.practiceCount[s.sys]||0)); slots.push({ filled:true, text:"🌰 "+SYSTEMS.find(x=>x.id===s.sys).name+"の種（開花まであと"+left+"回）" }); }
+  for(const ab of ch.abilities) slots.push({ filled:true, text:"<span class='nobr'>🌱 "+ab+"</span>" });
+  for(const s of ch.seeds.filter(x=>!x.bloomed)){ const left = Math.max(0, s.need - (ch.practiceCount[s.sys]||0)); slots.push({ filled:true, text:"<span class='nobr'>🌰 "+SYSTEMS.find(x=>x.id===s.sys).name+"の種</span><span class='nobr'>（開花まであと"+left+"回）</span>" }); }
   for(let i=0;i<ABILITY_SLOTS;i++){ const s = slots[i]; h += s ? "<div class='abslot filled'>"+s.text+"</div>" : "<div class='abslot empty'>― 空き ―</div>"; }
   for(let i=ABILITY_SLOTS;i<slots.length;i++) h += "<div class='abslot filled'>"+slots[i].text+"</div>";
   h += "</div>";
@@ -660,7 +659,7 @@ function showWeek(isNew){
   if(isNew){
     h += "<div class='card'><div class='title-big'>"+esc(ch.name)+" の冒険が始まる！</div><div class='note' style='text-align:center'>志望："+job.name+"／素質："+ch.talent.name+"<br>適性："+SYSTEMS.map(s=>s.name.replace("系","")+" "+ch.apt[s.id]).join("・")+"</div></div>";
   }
-  h += "<div class='card'><h2>"+ch.week+"週目（"+season.name+"）あと"+(TOTAL_WEEKS+1-ch.week)+"週で卒業</h2><div style='display:flex;gap:10px;align-items:flex-start'><div style='text-align:center'>"+charView(ch)+"<div class='note'>"+STAGE_NAMES[charTier(ch)]+"（"+job.name+"志望）</div>"+leftPanel(ch)+"</div><div style='flex:1;min-width:0'>"+statGrid(ch)+sidePanel(ch)+"</div></div>";
+  h += "<div class='card'><h2>"+ch.week+"週目（"+season.name+"）あと"+(TOTAL_WEEKS+1-ch.week)+"週で卒業</h2><div style='display:flex;gap:10px;align-items:flex-start'><div style='text-align:center'>"+charView(ch)+"<div class='note'>"+STAGE_NAMES[charTier(ch)]+"<span class='nobr'>（"+job.name+"志望）</span></div>"+leftPanel(ch)+"</div><div style='flex:1;min-width:0'>"+statGrid(ch)+sidePanel(ch)+"</div></div>";
   h += "<div class='note' style='margin-top:6px'>体力</div><div class='bar"+(ch.stamina<30?" low":"")+"'><div style='width:"+ch.stamina+"%'></div></div>";
   if(ch.injured>0) h += "<div class='note' style='color:#c05252'>ケガ中（あと"+ch.injured+"週、効率半分）</div>";
   if(ch.week===6) h += "<div class='note'>📋 今週は「入門査定」があります（練習のあと）</div>";
@@ -671,7 +670,7 @@ function showWeek(isNew){
   h += "<div class='card'><h2>今週の練習を選ぶ</h2><div class='grid'>";
   for(const s of SYSTEMS){
     const isSeason = season.bonus.includes(s.id);
-    h += "<button class='menubtn"+(isSeason?" season":"")+"' data-sys='"+s.id+"'>"+s.name+"→"+s.statName+(isSeason?" ★季節":"")+"<small>適性 "+ch.apt[s.id]+"／これまで "+(ch.practiceCount[s.id]||0)+"回</small></button>";
+    h += "<button class='menubtn"+(isSeason?" season":"")+"' data-sys='"+s.id+"'>"+s.name+"→"+s.statName+"<small>適性 "+ch.apt[s.id]+"／これまで "+(ch.practiceCount[s.id]||0)+"回</small></button>";
   }
   h += "<button class='menubtn' data-sys='rest'>休む<small>体力 +45</small></button>";
   h += "</div></div>";
@@ -722,7 +721,7 @@ function showTopics(sysId){
     h += "<button class='menubtn' data-topic='"+t.id+"'>"+t.name+"<small>"+t.n+"問</small></button>";
   }
   h += "<button class='menubtn' data-topic='mix'>おまかせ（ミックス）<small>種目がランダムに出る・"+MIX_N+"問</small></button>";
-  h += "</div><div class='note' style='margin-top:6px'>"+(season.bonus.includes(sysId) ? "★今の季節の得意系統です（効率+10%）" : "")+"</div>";
+  h += "</div>";
   h += "<button class='bigbtn' id='topicBack' style='background:#999;border-color:#777'>戻る</button></div>";
   $screen.innerHTML = h;
   document.getElementById("topicBack").onclick = ()=> showWeek(false);
