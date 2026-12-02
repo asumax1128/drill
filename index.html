@@ -34,10 +34,12 @@
   .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:4px; font-size:12px; }
   .stats.narrow { grid-template-columns:repeat(2,1fr); }
   .stats.row8 { grid-template-columns:repeat(8,1fr); }
-  .weekgrid { display:grid; grid-template-columns:auto 1fr; gap:8px 10px; align-items:start; }
+  .weekgrid { display:grid; grid-template-columns:auto 1fr; gap:8px 10px; align-items:stretch; }
+  .affbox { display:flex; flex-direction:column; }
+  .afflist { flex:1; display:flex; flex-direction:column; justify-content:space-between; }
   .weekgrid .sidebox { margin-top:0; }
-  .abgrid { display:grid; grid-template-columns:1fr 1fr; gap:4px; }
-  .abgrid .abslot { margin:0; }
+  .abgrid { display:grid; grid-template-columns:1fr 1fr; gap:3px; }
+  .abgrid .abslot { margin:0; padding:1px 7px; }
   .stats .s { background:#f2f6ec; border-radius:6px; padding:4px 2px; text-align:center; }
   .stats .s b { display:block; font-size:15px; }
   .bar { height:12px; background:#e3e8da; border-radius:6px; overflow:hidden; }
@@ -68,7 +70,7 @@
 <body>
 <div id="app">
   <h1>冒険者育成（仮）</h1>
-  <div class="sub">段階1 試作 v0.20 ─ 24週で1人を育てよう</div>
+  <div class="sub">段階1 試作 v0.21 ─ 24週で1人を育てよう</div>
   <div id="screen"></div>
 </div>
 
@@ -640,9 +642,9 @@ function leftPanel(ch){
 }
 const ABILITY_SLOTS = 8;
 function affectionPanel(ch){
-  let h = "<div class='sidebox'><div class='sidetitle'>好感度</div>";
+  let h = "<div class='sidebox affbox'><div class='sidetitle'>好感度</div><div class='afflist'>";
   for(const n of NPCS){ const v = ch.affection[n]||0; h += "<div class='affrow'><span>"+n+"</span><b>"+(v>0? "+"+v : ""+v)+"</b></div>"; }
-  h += "</div>";
+  h += "</div></div>";
   return h;
 }
 function abilityPanel(ch){
