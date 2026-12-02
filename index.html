@@ -32,6 +32,7 @@
   .abslot.empty { color:#a7b3a4; }
   .nobr { white-space:nowrap; }
   .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:4px; font-size:12px; }
+  .stats.narrow { grid-template-columns:repeat(2,1fr); }
   .stats .s { background:#f2f6ec; border-radius:6px; padding:4px 2px; text-align:center; }
   .stats .s b { display:block; font-size:15px; }
   .bar { height:12px; background:#e3e8da; border-radius:6px; overflow:hidden; }
@@ -62,7 +63,7 @@
 <body>
 <div id="app">
   <h1>冒険者育成（仮）</h1>
-  <div class="sub">段階1 試作 v0.18 ─ 24週で1人を育てよう</div>
+  <div class="sub">段階1 試作 v0.19 ─ 24週で1人を育てよう</div>
   <div id="screen"></div>
 </div>
 
@@ -645,8 +646,8 @@ function sidePanel(ch){
   h += "</div>";
   return h;
 }
-function statGrid(ch){
-  let h = "<div class='stats'>";
+function statGrid(ch, narrow){
+  let h = "<div class='stats"+(narrow?" narrow":"")+"'>";
   for(const s of STATS) h += "<div class='s'>"+STAT_NAMES[s]+"<b>"+Math.floor(ch.stats[s])+"</b>"+rankHTML(ch.stats[s])+"</div>";
   h += "<div class='s'>HP<b>"+hpMax(ch)+"</b>"+rankHTMLHP(hpMax(ch))+"</div></div>";
   return h;
@@ -659,7 +660,7 @@ function showWeek(isNew){
   if(isNew){
     h += "<div class='card'><div class='title-big'>"+esc(ch.name)+" の冒険が始まる！</div><div class='note' style='text-align:center'>志望："+job.name+"／素質："+ch.talent.name+"<br>適性："+SYSTEMS.map(s=>s.name.replace("系","")+" "+ch.apt[s.id]).join("・")+"</div></div>";
   }
-  h += "<div class='card'><h2>"+ch.week+"週目（"+season.name+"）あと"+(TOTAL_WEEKS+1-ch.week)+"週で卒業</h2><div style='display:flex;gap:10px;align-items:flex-start'><div style='text-align:center'>"+charView(ch)+"<div class='note'>"+STAGE_NAMES[charTier(ch)]+"<span class='nobr'>（"+job.name+"志望）</span></div>"+leftPanel(ch)+"</div><div style='flex:1;min-width:0'>"+statGrid(ch)+sidePanel(ch)+"</div></div>";
+  h += "<div class='card'><h2>"+ch.week+"週目（"+season.name+"）あと"+(TOTAL_WEEKS+1-ch.week)+"週で卒業</h2><div style='display:flex;gap:10px;align-items:flex-start'><div style='text-align:center'>"+charView(ch)+"<div class='note'>"+STAGE_NAMES[charTier(ch)]+"<span class='nobr'>（"+job.name+"志望）</span></div>"+statGrid(ch,true)+"</div><div style='flex:1;min-width:0'>"+leftPanel(ch)+sidePanel(ch)+"</div></div>";
   h += "<div class='note' style='margin-top:6px'>体力</div><div class='bar"+(ch.stamina<30?" low":"")+"'><div style='width:"+ch.stamina+"%'></div></div>";
   if(ch.injured>0) h += "<div class='note' style='color:#c05252'>ケガ中（あと"+ch.injured+"週、効率半分）</div>";
   if(ch.week===6) h += "<div class='note'>📋 今週は「入門査定」があります（練習のあと）</div>";
